@@ -1,0 +1,31 @@
+version: "3.9"
+services:
+  postgres-db:
+    container_name: postgres-db
+    image: 'postgres:14'
+    environment:
+      - POSTGRES_USER=$DB_USERNAME
+      - POSTGRES_PASSWORD=$DB_PASSWORD
+      - POSTGRES_DB=$DB_NAME
+    env_file:
+      - .env
+    tty: true
+  wallet-manager:
+    container_name: wallet-manager
+    build:
+      context: .
+      args:
+        - DB_HOST=$DB_HOST
+        - DB_NAME=$DB_NAME
+        - DB_USERNAME=$DB_USERNAME
+        - DB_PASSWORD=$DB_PASSWORD
+    image: wallet-manager
+    ports:
+      - 8080:8080
+    depends_on:
+      - postgres-db
+    env_file:
+      - .env
+    environment:
+      - DB_URL=$DB_HOST/$DB_NAME
+    tty: true
